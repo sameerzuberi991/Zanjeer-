@@ -161,12 +161,12 @@ Write SQL in `server/schema.sql` and apply it. Keep it minimal:
 
 ### Phase 4 — Distributor dashboard (`/distributor`)
 
-- [ ] Orders table: retailer name, area, items summary, PKR total, status, time
-- [ ] Auto-refresh every ~5 seconds (polling is fine — no websockets)
-- [ ] "Mark fulfilled" button per pending order
-- [ ] "Expiring soon" badge on the flagged product in a small stock sidebar
-- [ ] Orders visually grouped by `area` (this is the "route grouping" story — nothing smarter)
-- [ ] Looks clean on a projector: dark-navy/white palette, generous font sizes
+- [x] Orders table: retailer name, area, items summary, PKR total, status, time
+- [x] Auto-refresh every ~5 seconds (polling is fine — no websockets)
+- [x] "Mark fulfilled" button per pending order
+- [x] "Expiring soon" badge on the flagged product in a small stock sidebar
+- [x] Orders visually grouped by `area` (this is the "route grouping" story — nothing smarter)
+- [x] Looks clean on a projector: dark-navy/white palette, generous font sizes
 
 ### Phase 5 — Brand dashboard (`/brand`)
 
