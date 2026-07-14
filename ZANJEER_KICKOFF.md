@@ -144,19 +144,19 @@ Write SQL in `server/schema.sql` and apply it. Keep it minimal:
 
 ### Phase 3 — WhatsApp webhook + bot flow
 
-- [ ] `GET /webhook` — Meta verification handshake (echo `hub.challenge` when
+- [x] `GET /webhook` — Meta verification handshake (echo `hub.challenge` when
       `hub.verify_token` matches `WHATSAPP_VERIFY_TOKEN`)
-- [ ] `POST /webhook` — receive incoming messages; look up retailer by phone
-- [ ] Conversation flow (keep it a simple state machine, state in memory or a DB column):
-  - [ ] Unknown text → greeting + "Reply 1 to reorder your usual items"
-  - [ ] "1" / "reorder" → compute suggested reorder (most-ordered items from history,
+- [x] `POST /webhook` — receive incoming messages; look up retailer by phone
+- [x] Conversation flow (keep it a simple state machine, state in memory or a DB column):
+  - [x] Unknown text → greeting + "Reply 1 to reorder your usual items"
+  - [x] "1" / "reorder" → compute suggested reorder (most-ordered items from history,
         via `services/reorder.js`) and reply as a numbered list with a PKR total
-  - [ ] "confirm" / "yes" → create `orders` + `order_items` rows, reply with confirmation
+  - [x] "confirm" / "yes" → create `orders` + `order_items` rows, reply with confirmation
         and order number
-  - [ ] Anything else mid-flow → gentle re-prompt, never a crash
-- [ ] `services/whatsapp.js` — send text message via Graph API (`/{PHONE_NUMBER_ID}/messages`)
-- [ ] Log every inbound/outbound message to console for live debugging
-- [ ] **Fallback:** `/retailer` page in the web app — a fake chat UI that POSTs the same
+  - [x] Anything else mid-flow → gentle re-prompt, never a crash
+- [x] `services/whatsapp.js` — send text message via Graph API (`/{PHONE_NUMBER_ID}/messages`)
+- [x] Log every inbound/outbound message to console for live debugging
+- [x] **Fallback:** `/retailer` page in the web app — a fake chat UI that POSTs the same
       payload shape to `/webhook`, so the demo works even without WhatsApp connectivity
 
 ### Phase 4 — Distributor dashboard (`/distributor`)
