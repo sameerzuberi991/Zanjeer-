@@ -51,11 +51,13 @@ router.post('/', async (req, res) => {
 });
 
 async function handleMessage(phone, text) {
-  const { data: retailer } = await supabase
+  const { data: retailer, error } = await supabase
     .from('retailers')
     .select('id, name, area')
     .eq('phone', phone)
     .maybeSingle();
+  // A DB failure must not masquerade as "number not registered".
+  if (error) throw new Error(`retailer lookup: ${error.message}`);
 
   if (!retailer) {
     return [

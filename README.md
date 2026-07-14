@@ -41,6 +41,18 @@ seeding. The server uses the service key — no RLS, no auth (demo only).
 | `:5173/distributor` | Distributor orders dashboard |
 | `:5173/brand` | Brand analytics dashboard |
 
+### Deploying (Phase 6)
+
+- **Server → Render:** root directory `server/`, build `npm install`, start
+  `node index.js`. Set all env vars from `.env.example`. Point the Meta webhook
+  at `https://<render-url>/webhook` with your `WHATSAPP_VERIFY_TOKEN`.
+- **Web → Vercel:** root directory `web/`, framework Vite. Set
+  `VITE_API_URL=https://<render-url>`.
+- **Supabase:** create a free project, run `server/schema.sql` in the SQL
+  editor, copy the URL + service key into Render's env vars, then `npm run seed`.
+- Set `DEMO_PHONE` to the presenter's WhatsApp number (e.g. `92300…`) before
+  seeding so the on-stage phone maps to the demo retailer.
+
 ### Tests
 
 ```bash
