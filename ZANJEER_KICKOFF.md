@@ -126,11 +126,11 @@ PORT=3001
 
 Write SQL in `server/schema.sql` and apply it. Keep it minimal:
 
-- [ ] `retailers` — id, name, phone (unique), area
-- [ ] `products` — id, name, sku, unit_price, stock_level, expiry_flag (boolean)
-- [ ] `orders` — id, retailer_id, status (`pending` / `fulfilled`), created_at
-- [ ] `order_items` — id, order_id, product_id, quantity
-- [ ] No RLS complexity — service key access from the server only
+- [x] `retailers` — id, name, phone (unique), area
+- [x] `products` — id, name, sku, unit_price, stock_level, expiry_flag (boolean)
+- [x] `orders` — id, retailer_id, status (`pending` / `fulfilled`), created_at
+- [x] `order_items` — id, order_id, product_id, quantity
+- [x] No RLS complexity — service key access from the server only
 
 ### Phase 2 — Seed data (critical for the demo)
 
