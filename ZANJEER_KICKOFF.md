@@ -170,11 +170,11 @@ Write SQL in `server/schema.sql` and apply it. Keep it minimal:
 
 ### Phase 5 — Brand dashboard (`/brand`)
 
-- [ ] Stat cards: total orders this week, total PKR value, active retailers
-- [ ] Line chart: orders per day (last 14 days, from seeded + live data)
-- [ ] Bar chart: top 5 products by quantity
-- [ ] Table: sell-through by area
-- [ ] Reads from `GET /analytics/*` endpoints — no client-side aggregation
+- [x] Stat cards: total orders this week, total PKR value, active retailers
+- [x] Line chart: orders per day (last 14 days, from seeded + live data)
+- [x] Bar chart: top 5 products by quantity
+- [x] Table: sell-through by area
+- [x] Reads from `GET /analytics/*` endpoints — no client-side aggregation
 
 ### Phase 6 — Deploy + demo hardening
 
