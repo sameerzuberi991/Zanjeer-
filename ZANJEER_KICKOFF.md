@@ -134,13 +134,13 @@ Write SQL in `server/schema.sql` and apply it. Keep it minimal:
 
 ### Phase 2 — Seed data (critical for the demo)
 
-- [ ] `server/seed.js`: 8–10 recognizable Pakistani FMCG products (e.g., National Foods
+- [x] `server/seed.js`: 8–10 recognizable Pakistani FMCG products (e.g., National Foods
       spice mixes, ketchup, pickles; generic tea, soap, biscuits) with realistic PKR prices
-- [ ] 5 retailers with Karachi-flavored names and areas (Saddar, Korangi, Gulshan, etc.)
-- [ ] 25–40 historical orders spread over the "past 6 weeks" so both the reorder suggestion
+- [x] 5 retailers with Karachi-flavored names and areas (Saddar, Korangi, Gulshan, etc.)
+- [x] 25–40 historical orders spread over the "past 6 weeks" so both the reorder suggestion
       and the brand charts have something real to show
-- [ ] Exactly one product seeded with `expiry_flag = true` (feeds the dashboard's expiry badge)
-- [ ] `npm run seed` is idempotent (safe to re-run before the demo)
+- [x] Exactly one product seeded with `expiry_flag = true` (feeds the dashboard's expiry badge)
+- [x] `npm run seed` is idempotent (safe to re-run before the demo)
 
 ### Phase 3 — WhatsApp webhook + bot flow
 
