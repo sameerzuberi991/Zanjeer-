@@ -14,8 +14,14 @@ create table if not exists products (
   sku         text not null unique,
   unit_price  numeric(10,2) not null,   -- PKR
   stock_level integer not null default 0,
-  expiry_flag boolean not null default false
+  expiry_flag boolean not null default false,  -- "expiring soon" badge (derived from expiry_date)
+  expiry_date date,                            -- due/best-before date; null = not tracked
+  active      boolean not null default true    -- soft-delete: false = pulled from the shelf
 );
+
+-- Additive columns for databases created before inventory management existed.
+alter table products add column if not exists expiry_date date;
+alter table products add column if not exists active boolean not null default true;
 
 create table if not exists orders (
   id          bigint generated always as identity primary key,
@@ -33,3 +39,4 @@ create table if not exists order_items (
 
 create index if not exists idx_orders_created_at on orders (created_at desc);
 create index if not exists idx_order_items_order on order_items (order_id);
+create index if not exists idx_products_active on products (active);

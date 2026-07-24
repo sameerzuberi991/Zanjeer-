@@ -2,49 +2,74 @@ import { Routes, Route, NavLink, Navigate } from 'react-router-dom';
 import Distributor from './pages/Distributor.jsx';
 import Brand from './pages/Brand.jsx';
 import Retailer from './pages/Retailer.jsx';
+import Inventory from './pages/Inventory.jsx';
+import { BrandMark, Icon, LiveDot } from './components/ui.jsx';
 
 const tabs = [
-  { to: '/retailer', label: 'Retailer (WhatsApp)' },
-  { to: '/distributor', label: 'Distributor' },
-  { to: '/brand', label: 'Brand' },
+  { to: '/retailer', label: 'Retailer', icon: 'store' },
+  { to: '/distributor', label: 'Distributor', icon: 'truck' },
+  { to: '/inventory', label: 'Inventory', icon: 'box' },
+  { to: '/brand', label: 'Brand', icon: 'chart' },
 ];
 
 export default function App() {
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100">
-      <nav className="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-10">
-        <div className="mx-auto flex max-w-7xl items-center gap-8 px-6 py-4">
-          <div className="flex items-baseline gap-2">
-            <span className="text-2xl font-bold tracking-tight text-white">Zanjeer</span>
-            <span className="text-xs uppercase tracking-widest text-emerald-400">
-              supply chain, on WhatsApp
+    <div className="min-h-[100dvh] bg-paper text-ink">
+      <header className="sticky top-0 z-40 border-b border-line bg-paper/85 backdrop-blur-md">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-6 px-5 py-3.5 sm:px-8">
+          <div className="flex items-center gap-4">
+            <BrandMark />
+            <span className="hidden h-4 w-px bg-line-strong sm:block" />
+            <span className="hidden text-[13px] text-muted sm:block">
+              Supply chain, on WhatsApp
             </span>
           </div>
-          <div className="flex gap-1">
+
+          <nav className="flex items-center gap-1">
             {tabs.map((t) => (
               <NavLink
                 key={t.to}
                 to={t.to}
                 className={({ isActive }) =>
-                  `rounded-md px-4 py-2 text-sm font-medium transition ${
-                    isActive
-                      ? 'bg-emerald-500/15 text-emerald-300'
-                      : 'text-slate-400 hover:bg-slate-800 hover:text-slate-200'
+                  `group relative flex items-center gap-2 px-3 py-2 text-sm font-medium transition-colors ${
+                    isActive ? 'text-ink' : 'text-muted hover:text-ink-soft'
                   }`
                 }
               >
-                {t.label}
+                {({ isActive }) => (
+                  <>
+                    <Icon name={t.icon} className="h-[18px] w-[18px]" />
+                    <span className="hidden sm:inline">{t.label}</span>
+                    <span
+                      className={`absolute inset-x-2 -bottom-[15px] h-0.5 rounded-full transition-all duration-300 ${
+                        isActive ? 'bg-brick opacity-100' : 'bg-ink opacity-0 group-hover:opacity-20'
+                      }`}
+                    />
+                  </>
+                )}
               </NavLink>
             ))}
+          </nav>
+
+          <div className="hidden items-center gap-4 lg:flex">
+            <LiveDot label="live demo" />
+            <span className="h-4 w-px bg-line-strong" />
+            <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted">
+              ELXR&nbsp;2026
+            </span>
           </div>
         </div>
-      </nav>
-      <Routes>
-        <Route path="/" element={<Navigate to="/distributor" replace />} />
-        <Route path="/retailer" element={<Retailer />} />
-        <Route path="/distributor" element={<Distributor />} />
-        <Route path="/brand" element={<Brand />} />
-      </Routes>
+      </header>
+
+      <main>
+        <Routes>
+          <Route path="/" element={<Navigate to="/distributor" replace />} />
+          <Route path="/retailer" element={<Retailer />} />
+          <Route path="/distributor" element={<Distributor />} />
+          <Route path="/inventory" element={<Inventory />} />
+          <Route path="/brand" element={<Brand />} />
+        </Routes>
+      </main>
     </div>
   );
 }

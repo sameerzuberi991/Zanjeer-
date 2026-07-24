@@ -1,1 +1,116 @@
 @import "tailwindcss";
+
+/* ------------------------------------------------------------------ *
+ * Zanjeer design tokens — "warm editorial ledger"
+ * Warm paper base · warm charcoal ink · single brick-red accent.
+ * ------------------------------------------------------------------ */
+@theme {
+  --font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "SFMono-Regular", monospace;
+
+  --color-paper: #f6f4ef;       /* app background */
+  --color-surface: #fffdf9;     /* raised surfaces (used sparingly) */
+  --color-ink: #211d19;         /* primary text — warm near-black */
+  --color-ink-soft: #4b453e;    /* secondary text */
+  --color-muted: #8c847a;       /* tertiary / labels */
+  --color-line: #e7e1d6;        /* hairline borders */
+  --color-line-strong: #d8d0c2; /* emphasised borders */
+
+  --color-brick: #bb4430;       /* the one accent */
+  --color-brick-deep: #9c3826;
+  --color-brick-tint: #f2ded7;  /* accent wash */
+  --color-ochre: #c1852f;       /* secondary data series */
+  --color-pine: #3f6f52;        /* success / fulfilled */
+  --color-pine-tint: #dfe9e1;
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-feature-settings: "cv01", "cv03", "ss03";
+}
+
+::selection {
+  background: var(--color-brick);
+  color: #fff;
+}
+
+/* Numeric columns read as a ledger. */
+.tnum {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+/* Understated warm scrollbar. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-line-strong) transparent;
+}
+*::-webkit-scrollbar { width: 8px; height: 8px; }
+*::-webkit-scrollbar-thumb {
+  background: var(--color-line-strong);
+  border-radius: 999px;
+}
+
+/* ------------------------------------------------------------------ *
+ * Motion — CSS-only, restrained (transform/opacity only).
+ * ------------------------------------------------------------------ */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes fade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes shimmer {
+  0%   { background-position: -400px 0; }
+  100% { background-position: 400px 0; }
+}
+@keyframes breathe {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%      { opacity: 0.45; transform: scale(0.82); }
+}
+@keyframes blink {
+  0%, 100% { opacity: 0.25; transform: translateY(0); }
+  50%      { opacity: 1; transform: translateY(-2px); }
+}
+
+/* Staggered entrance — set --i on each row. */
+.rise {
+  opacity: 0;
+  animation: rise 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation-delay: calc(var(--i, 0) * 45ms);
+}
+.fade { animation: fade 0.4s ease forwards; }
+
+.live-dot {
+  animation: breathe 2.4s ease-in-out infinite;
+}
+
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--color-line) 25%,
+    #efe9df 50%,
+    var(--color-line) 75%
+  );
+  background-size: 800px 100%;
+  animation: shimmer 1.6s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  .rise { opacity: 1; }
+}

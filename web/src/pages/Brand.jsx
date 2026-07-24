@@ -1,49 +1,35 @@
 import { useEffect, useState } from 'react';
 import {
-  ResponsiveContainer, LineChart, Line, BarChart, Bar,
+  ResponsiveContainer, AreaChart, Area, BarChart, Bar,
   XAxis, YAxis, CartesianGrid, Tooltip,
 } from 'recharts';
 import { api } from '../api.js';
+import { Kicker, LiveDot, Skeleton, ErrorBanner } from '../components/ui.jsx';
 
 const PKR = (n) => `Rs ${Math.round(n).toLocaleString('en-PK')}`;
 
-// Chart ink — validated against the slate-950 surface (CVD + contrast checks pass).
-const SERIES_BLUE = '#3987e5';
-const SERIES_AQUA = '#199e70';
-const GRID = 'rgba(148, 163, 184, 0.15)';
-const MUTED = '#94a3b8';
+// Warm palette, validated for contrast on the paper surface.
+const BRICK = '#bb4430';
+const OCHRE = '#c1852f';
+const GRID = 'rgba(140, 132, 122, 0.16)';
+const MUTED = '#8c847a';
+const INK = '#211d19';
 
 const tooltipStyle = {
-  backgroundColor: '#1e293b',
-  border: '1px solid rgba(148,163,184,0.2)',
-  borderRadius: '0.5rem',
-  color: '#f1f5f9',
-  fontSize: '0.85rem',
+  backgroundColor: '#fffdf9',
+  border: '1px solid #e7e1d6',
+  borderRadius: '0.6rem',
+  color: INK,
+  fontSize: '0.8rem',
+  fontFamily: '"Geist Mono", monospace',
+  boxShadow: '0 12px 28px -12px rgba(33,29,25,0.18)',
 };
-
-function StatCard({ label, value }) {
-  return (
-    <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-6">
-      <div className="text-sm font-medium uppercase tracking-widest text-slate-400">{label}</div>
-      <div className="mt-2 text-4xl font-bold text-white">{value}</div>
-    </div>
-  );
-}
-
-function Panel({ title, children }) {
-  return (
-    <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-6">
-      <h2 className="mb-4 text-sm font-semibold uppercase tracking-widest text-slate-400">{title}</h2>
-      {children}
-    </div>
-  );
-}
 
 export default function Brand() {
   const [summary, setSummary] = useState(null);
-  const [perDay, setPerDay] = useState([]);
-  const [topProducts, setTopProducts] = useState([]);
-  const [byArea, setByArea] = useState([]);
+  const [perDay, setPerDay] = useState(null);
+  const [topProducts, setTopProducts] = useState(null);
+  const [byArea, setByArea] = useState(null);
   const [error, setError] = useState(null);
 
   async function load() {
@@ -72,78 +58,145 @@ export default function Brand() {
   }, []);
 
   return (
-    <div className="mx-auto max-w-7xl px-6 py-8">
-      <div className="mb-6 flex items-end justify-between">
+    <div className="mx-auto max-w-7xl px-5 py-9 sm:px-8">
+      <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-white">Brand — Sell-through Analytics</h1>
-          <p className="mt-1 text-slate-400">General trade, Karachi · live from distributor orders</p>
+          <Kicker>Sell-through analytics</Kicker>
+          <h1 className="mt-2 text-4xl font-semibold tracking-tight text-ink">
+            What Karachi is buying
+          </h1>
+          <p className="mt-1.5 flex items-center gap-2 text-[15px] text-muted">
+            General trade
+            <span className="h-1 w-1 rounded-full bg-line-strong" />
+            live from distributor orders
+            <span className="h-1 w-1 rounded-full bg-line-strong" />
+            <LiveDot label="10s" />
+          </p>
         </div>
-        {error && <div className="rounded bg-red-500/10 px-3 py-2 text-sm text-red-300">⚠️ {error}</div>}
+        <ErrorBanner message={error} />
+      </header>
+
+      {/* Ledger stat strip. */}
+      <div className="mt-8 grid grid-cols-1 divide-y divide-line border-y border-line sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+        <Stat label="Orders this week" value={summary?.ordersThisWeek} />
+        <Stat label="Order value this week" value={summary && PKR(summary.valueThisWeek)} />
+        <Stat label="Active retailers" value={summary?.activeRetailers} />
       </div>
 
-      <div className="mb-8 grid grid-cols-1 gap-6 sm:grid-cols-3">
-        <StatCard label="Orders this week" value={summary ? summary.ordersThisWeek : '—'} />
-        <StatCard label="Order value this week" value={summary ? PKR(summary.valueThisWeek) : '—'} />
-        <StatCard label="Active retailers" value={summary ? summary.activeRetailers : '—'} />
-      </div>
-
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <Panel title="Orders per day — last 14 days">
-          <ResponsiveContainer width="100%" height={260}>
-            <LineChart data={perDay} margin={{ top: 8, right: 12, left: -18, bottom: 0 }}>
-              <CartesianGrid stroke={GRID} vertical={false} />
-              <XAxis dataKey="label" tick={{ fill: MUTED, fontSize: 12 }} tickLine={false} axisLine={{ stroke: GRID }} />
-              <YAxis allowDecimals={false} tick={{ fill: MUTED, fontSize: 12 }} tickLine={false} axisLine={false} />
-              <Tooltip contentStyle={tooltipStyle} cursor={{ stroke: MUTED, strokeDasharray: '3 3' }} />
-              <Line
-                type="monotone" dataKey="orders" name="Orders"
-                stroke={SERIES_BLUE} strokeWidth={2}
-                dot={false} activeDot={{ r: 5, fill: SERIES_BLUE, stroke: '#0f172a', strokeWidth: 2 }}
-              />
-            </LineChart>
-          </ResponsiveContainer>
+      <div className="mt-9 grid grid-cols-1 gap-6 lg:grid-cols-5">
+        <Panel title="Orders per day" sub="last 14 days" className="lg:col-span-3">
+          {!perDay ? (
+            <ChartSkeleton />
+          ) : (
+            <ResponsiveContainer width="100%" height={272}>
+              <AreaChart data={perDay} margin={{ top: 10, right: 12, left: -16, bottom: 0 }}>
+                <defs>
+                  <linearGradient id="ordFill" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor={BRICK} stopOpacity={0.22} />
+                    <stop offset="100%" stopColor={BRICK} stopOpacity={0} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid stroke={GRID} vertical={false} />
+                <XAxis dataKey="label" tick={{ fill: MUTED, fontSize: 11 }} tickLine={false} axisLine={{ stroke: GRID }} />
+                <YAxis allowDecimals={false} tick={{ fill: MUTED, fontSize: 11 }} tickLine={false} axisLine={false} />
+                <Tooltip contentStyle={tooltipStyle} cursor={{ stroke: MUTED, strokeDasharray: '3 3' }} />
+                <Area
+                  type="monotone" dataKey="orders" name="Orders"
+                  stroke={BRICK} strokeWidth={2} fill="url(#ordFill)"
+                  activeDot={{ r: 4, fill: BRICK, stroke: '#fffdf9', strokeWidth: 2 }}
+                />
+              </AreaChart>
+            </ResponsiveContainer>
+          )}
         </Panel>
 
-        <Panel title="Top 5 products by quantity — last 6 weeks">
-          <ResponsiveContainer width="100%" height={260}>
-            <BarChart data={topProducts} layout="vertical" margin={{ top: 8, right: 40, left: 8, bottom: 0 }} barSize={18}>
-              <CartesianGrid stroke={GRID} horizontal={false} />
-              <XAxis type="number" tick={{ fill: MUTED, fontSize: 12 }} tickLine={false} axisLine={{ stroke: GRID }} />
-              <YAxis
-                type="category" dataKey="name" width={180}
-                tick={{ fill: '#e2e8f0', fontSize: 12 }} tickLine={false} axisLine={false}
-              />
-              <Tooltip contentStyle={tooltipStyle} cursor={{ fill: 'rgba(148,163,184,0.08)' }} />
-              <Bar dataKey="quantity" name="Units" fill={SERIES_AQUA} radius={[0, 4, 4, 0]} />
-            </BarChart>
-          </ResponsiveContainer>
+        <Panel title="Top products" sub="units, last 6 weeks" className="lg:col-span-2">
+          {!topProducts ? (
+            <ChartSkeleton />
+          ) : (
+            <ResponsiveContainer width="100%" height={272}>
+              <BarChart data={topProducts} layout="vertical" margin={{ top: 8, right: 34, left: 8, bottom: 0 }} barSize={16}>
+                <CartesianGrid stroke={GRID} horizontal={false} />
+                <XAxis type="number" tick={{ fill: MUTED, fontSize: 11 }} tickLine={false} axisLine={{ stroke: GRID }} />
+                <YAxis
+                  type="category" dataKey="name" width={150}
+                  tick={{ fill: INK, fontSize: 11 }} tickLine={false} axisLine={false}
+                />
+                <Tooltip contentStyle={tooltipStyle} cursor={{ fill: 'rgba(140,132,122,0.08)' }} />
+                <Bar dataKey="quantity" name="Units" fill={OCHRE} radius={[0, 4, 4, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          )}
         </Panel>
       </div>
 
       <div className="mt-6">
-        <Panel title="Sell-through by area — last 6 weeks">
-          <table className="w-full text-left text-base">
-            <thead className="text-sm uppercase tracking-wide text-slate-400">
-              <tr>
-                <th className="py-2 pr-4">Area</th>
-                <th className="py-2 pr-4 text-right">Orders</th>
-                <th className="py-2 pr-4 text-right">Fulfilled</th>
-                <th className="py-2 text-right">Value</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-800/70">
-              {byArea.map((a) => (
-                <tr key={a.area}>
-                  <td className="py-3 pr-4 font-medium text-white">{a.area}</td>
-                  <td className="py-3 pr-4 text-right tabular-nums text-slate-300">{a.orders}</td>
-                  <td className="py-3 pr-4 text-right tabular-nums text-slate-300">{a.fulfilled}</td>
-                  <td className="py-3 text-right font-semibold tabular-nums text-white">{PKR(a.value)}</td>
-                </tr>
+        <Panel title="Sell-through by area" sub="last 6 weeks">
+          {!byArea ? (
+            <div className="space-y-2 py-2">
+              {Array.from({ length: 4 }).map((_, i) => (
+                <Skeleton key={i} className="h-9 w-full" />
               ))}
-            </tbody>
-          </table>
+            </div>
+          ) : (
+            <table className="w-full text-left text-[15px]">
+              <thead>
+                <tr className="border-b border-line text-[11px] font-semibold uppercase tracking-[0.12em] text-muted">
+                  <th className="py-2.5 pr-4 font-semibold">Area</th>
+                  <th className="py-2.5 pr-4 text-right font-semibold">Orders</th>
+                  <th className="py-2.5 pr-4 text-right font-semibold">Fulfilled</th>
+                  <th className="py-2.5 text-right font-semibold">Value</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-line">
+                {byArea.map((a, idx) => (
+                  <tr key={a.area} style={{ '--i': idx }} className="rise">
+                    <td className="py-3 pr-4 font-medium text-ink">{a.area}</td>
+                    <td className="tnum py-3 pr-4 text-right text-ink-soft">{a.orders}</td>
+                    <td className="tnum py-3 pr-4 text-right text-ink-soft">{a.fulfilled}</td>
+                    <td className="tnum py-3 text-right font-medium text-ink">{PKR(a.value)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
         </Panel>
       </div>
+    </div>
+  );
+}
+
+function Stat({ label, value }) {
+  return (
+    <div className="px-5 py-4 first:pl-0">
+      <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">{label}</div>
+      {value === undefined || value === null ? (
+        <Skeleton className="mt-2 h-9 w-24" />
+      ) : (
+        <div className="tnum mt-1.5 text-3xl font-semibold text-ink">{value}</div>
+      )}
+    </div>
+  );
+}
+
+function Panel({ title, sub, children, className = '' }) {
+  return (
+    <div className={`rounded-xl border border-line bg-surface p-6 ${className}`}>
+      <div className="mb-5 flex items-baseline justify-between">
+        <h2 className="text-sm font-semibold tracking-tight text-ink">{title}</h2>
+        <span className="text-[11px] uppercase tracking-[0.12em] text-muted">{sub}</span>
+      </div>
+      {children}
+    </div>
+  );
+}
+
+function ChartSkeleton() {
+  return (
+    <div className="flex h-[272px] items-end gap-2">
+      {[62, 40, 78, 52, 88, 46, 70, 58, 92, 50, 74, 64].map((h, i) => (
+        <Skeleton key={i} className="flex-1" style={{ height: `${h}%` }} />
+      ))}
     </div>
   );
 }

@@ -38,11 +38,12 @@ router.post('/:id/fulfill', async (req, res) => {
   res.json(data);
 });
 
-// GET /orders/products — stock sidebar (levels + the expiry badge).
+// GET /orders/products — stock sidebar (levels, due date, expiry badge).
 router.get('/products', async (_req, res) => {
   const { data, error } = await supabase
     .from('products')
-    .select('id, name, stock_level, expiry_flag')
+    .select('id, name, stock_level, expiry_flag, expiry_date')
+    .eq('active', true)
     .order('stock_level', { ascending: true });
   if (error) return res.status(500).json({ error: error.message });
   res.json(data);

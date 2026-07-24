@@ -37,16 +37,33 @@ seeding. The server uses the service key — no RLS, no auth (demo only).
 
 | URL | What |
 |---|---|
-| `GET/POST :3001/webhook` | WhatsApp Cloud API webhook (verify + receive) |
+| `GET/POST :3001/webhook` | WhatsApp webhook (Meta verify handshake + receive; also accepts WaSender) |
 | `:5173/retailer` | Chat simulator (fallback if WhatsApp isn't connected) |
 | `:5173/distributor` | Distributor orders dashboard |
 | `:5173/brand` | Brand analytics dashboard |
 
+### WhatsApp provider
+
+`sendText()` supports two backends, chosen by `WHATSAPP_PROVIDER` (`meta` or
+`wasender`; blank auto-detects — WaSender if `WASENDER_API_KEY` is set, else Meta).
+
+- **WaSender** ([wasenderapi.com](https://wasenderapi.com)): set `WASENDER_API_KEY`.
+  In the WhatsApp Session settings, point the Webhook URL at
+  `https://<host>/webhook` and set a Webhook Secret; put the same value in
+  `WASENDER_WEBHOOK_SECRET` so incoming webhooks are verified against the
+  `X-Webhook-Signature` header. WaSender has **no** GET verify handshake.
+- **Meta Cloud API:** set `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, and
+  `WHATSAPP_VERIFY_TOKEN`, and register the webhook in the Meta console.
+
+The webhook accepts both payload shapes (and the simulator's), so switching
+providers needs no code changes — just env vars.
+
 ### Deploying (Phase 6)
 
 - **Server → Render:** root directory `server/`, build `npm install`, start
-  `node index.js`. Set all env vars from `.env.example`. Point the Meta webhook
-  at `https://<render-url>/webhook` with your `WHATSAPP_VERIFY_TOKEN`.
+  `node index.js`. Set all env vars from `.env.example`. Point your provider's
+  webhook at `https://<render-url>/webhook` (Meta: with `WHATSAPP_VERIFY_TOKEN`;
+  WaSender: with the Webhook Secret).
 - **Web → Vercel:** root directory `web/`, framework Vite. Set
   `VITE_API_URL=https://<render-url>`.
 - **Supabase:** create a free project, run `server/schema.sql` in the SQL

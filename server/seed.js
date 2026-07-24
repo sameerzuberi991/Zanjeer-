@@ -6,19 +6,28 @@ import { supabase } from './db.js';
 // on-stage phone maps to the first retailer. Falls back to a placeholder.
 const DEMO_PHONE = process.env.DEMO_PHONE || '923001111111';
 
+// expiryInDays: best-before relative to today (negative = already expired, so the
+// Inventory page can demo "remove expired"). Omit for products we don't date.
 const PRODUCTS = [
   { name: 'National Biryani Masala 39g', sku: 'NF-BIR-39', unit_price: 150, stock_level: 240 },
   { name: 'National Tikka Masala 39g', sku: 'NF-TIK-39', unit_price: 150, stock_level: 180 },
   { name: 'National Qorma Masala 39g', sku: 'NF-QOR-39', unit_price: 150, stock_level: 200 },
   { name: 'National Chaat Masala 50g', sku: 'NF-CHA-50', unit_price: 140, stock_level: 160 },
-  // DEMO: exactly one product carries expiry_flag — feeds the dashboard badge.
-  { name: 'National Tomato Ketchup 800g', sku: 'NF-KET-800', unit_price: 550, stock_level: 35, expiry_flag: true },
-  { name: 'National Mixed Pickle 1kg', sku: 'NF-PIC-1000', unit_price: 520, stock_level: 90 },
-  { name: 'Danedar Black Tea 190g', sku: 'GT-TEA-190', unit_price: 600, stock_level: 140 },
-  { name: 'Egg & Milk Biscuits Family Pack', sku: 'GT-BIS-FP', unit_price: 120, stock_level: 300 },
+  { name: 'National Tomato Ketchup 800g', sku: 'NF-KET-800', unit_price: 550, stock_level: 35, expiryInDays: 18 },
+  { name: 'National Mixed Pickle 1kg', sku: 'NF-PIC-1000', unit_price: 520, stock_level: 90, expiryInDays: 120 },
+  { name: 'Danedar Black Tea 190g', sku: 'GT-TEA-190', unit_price: 600, stock_level: 140, expiryInDays: 210 },
+  { name: 'Egg & Milk Biscuits Family Pack', sku: 'GT-BIS-FP', unit_price: 120, stock_level: 300, expiryInDays: 25 },
   { name: 'Beauty Bar Soap 130g', sku: 'GT-SOP-130', unit_price: 125, stock_level: 220 },
-  { name: 'Rose Syrup 800ml', sku: 'GT-SYR-800', unit_price: 400, stock_level: 60 },
+  // DEMO: already expired — the one to pull with "remove expired stock".
+  { name: 'Rose Syrup 800ml', sku: 'GT-SYR-800', unit_price: 400, stock_level: 60, expiryInDays: -6 },
 ];
+
+// A YYYY-MM-DD string `days` from today, or null.
+function dateInDays(days) {
+  if (days == null) return null;
+  const d = new Date(Date.now() + days * 24 * 60 * 60 * 1000);
+  return d.toISOString().slice(0, 10);
+}
 
 const RETAILERS = [
   { name: 'Bismillah Kiryana Store', phone: DEMO_PHONE, area: 'Saddar' },
@@ -60,7 +69,15 @@ async function main() {
   // product without expiry_flag would violate the NOT NULL constraint.
   const products = await insert(
     'products',
-    PRODUCTS.map((p) => ({ stock_level: 0, expiry_flag: false, ...p }))
+    // Uniform keys on every row (see note above): derive the date columns and
+    // strip the seed-only `expiryInDays` helper before inserting.
+    PRODUCTS.map(({ expiryInDays, ...p }) => ({
+      stock_level: 0,
+      ...p,
+      expiry_date: dateInDays(expiryInDays),
+      expiry_flag: expiryInDays != null && expiryInDays <= 30,
+      active: true,
+    }))
   );
   const retailers = await insert('retailers', RETAILERS);
 

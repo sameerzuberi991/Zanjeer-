@@ -6,6 +6,16 @@ export async function api(path, options = {}) {
     headers: { 'Content-Type': 'application/json' },
     ...options,
   });
-  if (!res.ok) throw new Error(`${options.method || 'GET'} ${path} → ${res.status}`);
-  return res.json();
+  if (!res.ok) {
+    // Prefer the server's own error message when it sends one.
+    let msg = `${options.method || 'GET'} ${path} → ${res.status}`;
+    try {
+      const body = await res.json();
+      if (body?.error) msg = body.error;
+    } catch {
+      /* non-JSON error body — keep the generic message */
+    }
+    throw new Error(msg);
+  }
+  return res.status === 204 ? null : res.json();
 }

@@ -46,3 +46,33 @@ test('POST /webhook acknowledges non-message payloads (status callbacks)', async
   assert.equal(res.status, 200);
   assert.deepEqual(await res.json(), { replies: [] });
 });
+
+test('POST /webhook ignores WaSender echoes of our own outbound (fromMe)', async () => {
+  const res = await fetch(`${base}/webhook`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      event: 'messages.received',
+      data: { messages: { key: { fromMe: true }, messageBody: 'hi' } },
+    }),
+  });
+  assert.equal(res.status, 200);
+  assert.deepEqual(await res.json(), { replies: [] });
+});
+
+test('POST /webhook rejects a WaSender payload with a bad signature', async () => {
+  process.env.WASENDER_WEBHOOK_SECRET = 'top-secret';
+  try {
+    const res = await fetch(`${base}/webhook`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Webhook-Signature': 'wrong' },
+      body: JSON.stringify({
+        event: 'messages.received',
+        data: { messages: { key: { cleanedSenderPn: '923001234567' }, messageBody: 'hi' } },
+      }),
+    });
+    assert.equal(res.status, 401);
+  } finally {
+    delete process.env.WASENDER_WEBHOOK_SECRET;
+  }
+});
