@@ -55,7 +55,13 @@ async function main() {
   await wipe();
 
   console.log('Inserting products and retailers…');
-  const products = await insert('products', PRODUCTS);
+  // Every row must carry the same keys: on a bulk insert PostgREST inserts an
+  // explicit NULL for any key a row omits (ignoring the column default), so a
+  // product without expiry_flag would violate the NOT NULL constraint.
+  const products = await insert(
+    'products',
+    PRODUCTS.map((p) => ({ stock_level: 0, expiry_flag: false, ...p }))
+  );
   const retailers = await insert('retailers', RETAILERS);
 
   // 32 historical orders spread over the past 6 weeks. Each retailer leans on
