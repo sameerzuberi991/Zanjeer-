@@ -17,13 +17,14 @@ git clone <repo> && cd zanjeer
 # 1. Server
 cd server
 npm install
-cp ../.env.example .env   # fill in Supabase + WhatsApp values
+cp .env.example .env      # fill in Supabase + WhatsApp values, set DEMO_PHONE
 npm run seed              # applies seed data (idempotent, safe to re-run)
 npm run dev               # http://localhost:3001
 
 # 2. Web dashboards
 cd ../web
 npm install
+cp .env.example .env      # VITE_API_URL (defaults to http://localhost:3001)
 npm run dev               # http://localhost:5173
 ```
 
