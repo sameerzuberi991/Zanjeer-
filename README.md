@@ -42,6 +42,41 @@ seeding. The server uses the service key — no RLS, no auth (demo only).
 | `:5173/distributor` | Distributor orders dashboard |
 | `:5173/brand` | Brand analytics dashboard |
 
+### The order bot
+
+A full ordering channel over WhatsApp — not just a reorder button. Main menu:
+
+| Reply | Flow |
+|---|---|
+| `1` | **Reorder last order** — the previous order, itemised, ready to repeat or edit |
+| `2` / `4` | **Browse & build** — numbered catalogue with live stock, build a cart |
+| `3` | **Usual basket** — the items this retailer buys most often, at their typical quantities |
+
+While building an order:
+
+| Reply | Does |
+|---|---|
+| `3` | pick catalogue item 3 (bot asks how many) |
+| `3 x 5` | add 5 of item 3 in one message |
+| `ketchup` | match by name; the bot disambiguates if several match |
+| `cart` | review the running order, units and total |
+| `remove 2` | drop line 2 · `clear` empties the order |
+| `done` | review, then `CONFIRM` to place · `back` to keep editing |
+| `help` / `cancel` / `menu` | available at any point in the conversation |
+
+Stock is enforced: out-of-stock items are refused, low stock is flagged in the
+catalogue, and an over-order is capped at what's actually available (counting
+what the cart already claims). Quantities are parsed without being fooled by
+pack sizes in product names — `Chaat Masala 50g` isn't read as 50 units.
+
+State machine steps: `menu → browsing → awaiting_qty → cart → confirming`.
+Pure, unit-tested helpers live in `server/services/conversation.js`; the routing
+lives in `server/routes/webhook.js`.
+
+> DEMO: session state is an in-memory `Map` keyed by phone. A restart resets
+> everyone to the menu. Production would move this to Redis or a
+> `conversations` table so the server stays stateless and horizontally scalable.
+
 ### WhatsApp provider
 
 `sendText()` supports two backends, chosen by `WHATSAPP_PROVIDER` (`meta` or

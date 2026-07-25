@@ -7,13 +7,14 @@ import { Icon, Kicker } from '../components/ui.jsx';
 const DEMO_PHONE = '923001111111';
 
 const STEPS = [
-  { k: 'salaam', title: 'Say salaam', body: 'The bot greets them and offers two ways to order.' },
-  { k: '1', title: 'Reply “1” — last order', body: 'Their most recent order, itemised and priced, ready to repeat.' },
-  { k: '2', title: 'Or “2” — new order', body: 'They type items like “3 Tikka Masala”; the bot checks the catalogue and asks quantities.' },
+  { k: 'salaam', title: 'Say salaam', body: 'The bot greets them and offers four ways to order.' },
+  { k: '1', title: '“1” — last order · “3” — usual basket', body: 'Repeat their most recent order, or the basket they buy most often.' },
+  { k: '2', title: '“2” — browse & build', body: 'A numbered catalogue with live stock. They reply “3” or “3 x 5” to add items.' },
+  { k: 'cart', title: '“cart” · “remove 2” · “done”', body: 'Review the running total, drop a line, then finish. Over-orders are capped at available stock.' },
   { k: 'confirm', title: 'Reply “confirm”', body: 'The order is placed and the distributor is notified instantly.' },
 ];
 
-const QUICK = ['salaam', '1', '2', 'done', 'confirm'];
+const QUICK = ['salaam', '1', '2', '3 x 5', 'cart', 'done', 'confirm'];
 
 export default function Retailer() {
   const [phone, setPhone] = useState(DEMO_PHONE);
